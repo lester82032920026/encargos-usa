@@ -3,21 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d2733">
+<meta name="theme-color" content="#102242">
 <meta name="description" content="Encarga productos desde Estados Unidos con destino a Cuba. Explora el catálogo, arma tu pedido y solicita una cotización por WhatsApp.">
 <title>Encargos USA — Catálogo de Estados Unidos a Cuba</title>
 <link rel="stylesheet" href="estilos.css">
+<style>
+.portada-usa{background:#102242;color:#fff;text-align:center}
+.portada-usa #banner{display:block;width:100%;height:auto;aspect-ratio:1584/672;object-fit:contain;border-radius:0}
+.intro-usa{padding:clamp(30px,6vw,86px) 18px;background:radial-gradient(ellipse at top,#243e69,#102242 75%)}
+.intro-usa h1{font-size:clamp(2rem,5.7vw,4.6rem);line-height:1.05;letter-spacing:-.035em;max-width:950px;margin:14px auto}
+.intro-usa strong{color:#f7d280}.intro-usa p{max-width:670px;margin:0 auto 21px;color:#e1eafb}.intro-usa .ruta-usa{color:#f7d280;font-weight:800;letter-spacing:.15em;font-size:.78rem}
+.cta-usa{display:inline-block;background:#f7d280;color:#102242;padding:13px 22px;border-radius:10px;font-weight:800;text-decoration:none;transition:transform .2s,background .2s}.cta-usa:hover{transform:translateY(-3px);background:#ffe4a7}
+.sellos-usa{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:24px 0 0}.sellos-usa li{border:1px solid #ffffff42;border-radius:99px;padding:6px 12px;font-size:.84rem}
+.aviso-usa{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff7e8;color:#372512;border-inline-start:4px solid #b82c3d;border-radius:12px;padding:16px;margin:24px 0}.aviso-usa p{margin:0;flex:1 1 250px}.aviso-usa a{font-weight:800;color:#7f1a2b}
+.pasos-usa,.razones-usa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;padding:0;list-style:none;margin:16px 0 36px}.tarjeta-usa{background:#fff;color:#142548;border:1px solid #dfe6f2;border-radius:16px;padding:19px;box-shadow:0 5px 18px #1022420a;transition:transform .2s,box-shadow .2s}.tarjeta-usa:hover{transform:translateY(-3px);box-shadow:0 9px 24px #1022421a}.tarjeta-usa h3{margin:8px 0}.tarjeta-usa p{margin:0;color:#34455f}.numero-usa{display:inline-grid;place-items:center;width:34px;height:34px;background:#f7d280;color:#102242;border-radius:10px;font-weight:800}
+.info-usa{padding-block:38px;color:#142548}.info-usa h2{font-size:clamp(1.65rem,4vw,2.55rem);line-height:1.14}.info-usa>p{max-width:78ch}.cotiza-usa{background:#edf2fb;border-radius:16px;padding:20px;margin-bottom:32px}.info-usa details{background:#fff;border:1px solid #dfe6f2;border-radius:12px;padding:12px 16px;margin:9px 0}.info-usa summary{font-weight:750;cursor:pointer}.info-usa details p{margin-bottom:0}#catalogo,#porque{scroll-margin-top:90px}
+.pie-usa{background:#102242;color:#eff4ff;padding:26px 0}.pie-usa .fila{gap:18px;flex-wrap:wrap}.pie-usa p{margin:5px 0}.pie-usa a{color:#f7d280;overflow-wrap:anywhere}.firma-usa{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff36}
+@keyframes entrada-usa{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.intro-usa>*,.portada-usa #banner{animation:entrada-usa .55s ease-out both}.intro-usa h1{animation-delay:.08s}}
+@media(prefers-reduced-motion:reduce){.cta-usa,.tarjeta-usa{transition:none}.cta-usa:hover,.tarjeta-usa:hover{transform:none}}
+</style>
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <a class="salto" href="#catalogo">Ir al catálogo</a>
 <header class="cabecera"><div class="ancho fila"><a class="marca" href="./">Encargos<span>USA</span></a><button id="abrir-carrito" class="primario">Mi pedido <span id="cantidad">0</span></button></div></header>
 <main>
-<section class="portada"><div class="ancho hero"><div><p class="ruta">ESTADOS UNIDOS → CUBA</p><h1>Compra por encargo desde USA</h1><p>Neveras, motos, energía solar y más. Elige tus productos y recibe una cotización por WhatsApp.</p><a class="boton primario" href="#catalogo">Explorar catálogo ↓</a></div><img id="banner" src="img/banner.jpg" alt="Encargos USA · Facturas, garantías y atención posventa" fetchpriority="high"></div></section>
+<section class="portada-usa" aria-labelledby="titulo-usa">
+<img id="banner" src="https://assets.kleap.io/154524/chat-uploads/chat-020b993d92b01c2b58cf908a3905fab75009669e75361b66615b6bb11c780d6f.webp" width="1584" height="672" alt="Encargos USA · Facturas, garantías y atención posventa · Ciego de Ávila" fetchpriority="high">
+<div class="intro-usa">
+<p class="ruta-usa">ESTADOS UNIDOS → CUBA</p>
+<h1 id="titulo-usa">Todo lo que necesitas desde USA, <strong>a un toque de tu WhatsApp</strong></h1>
+<p>Neveras, motos, energía solar, baterías y mucho más. Elige solo lo que te interesa, arma tu pedido y recibe tu cotización personalizada. Sin descargar catálogos pesados.</p>
+<a class="cta-usa" href="#catalogo">Ver catálogo →</a>
+<ul class="sellos-usa"><li>⚡ Carga rápida</li><li>🔎 Por categorías</li><li>🛒 Solo lo que eliges</li><li>💬 Cotización por WhatsApp</li></ul>
+</div>
+</section>
+<section class="ancho info-usa" aria-labelledby="pasos-usa">
+<aside class="aviso-usa"><p>ℹ️ <strong>Los precios que ves en las fotos son referenciales.</strong> Pueden variar según las ofertas y rebajas del momento. El precio exacto lo recibes en tu cotización.</p><a href="#porque">¿Por qué?</a></aside>
+<h2 id="pasos-usa">Del catálogo a tu cotización</h2>
+<ol class="pasos-usa">
+<li class="tarjeta-usa"><span class="numero-usa">1</span><h3>Elige</h3><p>Recorre las categorías y toca las fotos que te interesen.</p></li>
+<li class="tarjeta-usa"><span class="numero-usa">2</span><h3>Arma tu pedido</h3><p>Agrega al carrito, registra tu contacto y tu destino en Cuba. Luego pulsa «Notificar a la gestora por WhatsApp» para abrir tu pedido listo para enviar.</p></li>
+<li class="tarjeta-usa"><span class="numero-usa">3</span><h3>Recibe tu cotización</h3><p>Te confirmamos el precio exacto y el tiempo de llegada, generalmente de 7 a 14 días.</p></li>
+<li class="tarjeta-usa"><span class="numero-usa">4</span><h3>Paga y recoge</h3><p>Si estás de acuerdo, visita la oficina, paga y recibe tu factura.</p></li>
+</ol>
+</section>
 <section class="ancho tienda" id="catalogo"><div class="cab-tienda"><div><h2>Catálogo</h2><p>Los importes son orientativos. Confirmamos el total antes del pago.</p></div><label>Buscar productos<input id="buscar" type="search" placeholder="Nombre, grupo o código"></label></div><nav id="categorias" aria-label="Grupos de productos"></nav><p id="resultados" role="status"></p><div id="productos" class="rejilla"></div><button id="mas" hidden>Ver más productos</button></section>
-<section class="ancho ayuda"><h2>Del catálogo a tu cotización</h2><ol><li>Agrega los artículos a tu pedido.</li><li>Registra tu contacto y destino en Cuba.</li><li>Recibe el total y el plazo por WhatsApp. La llegada suele tomar de 7 a 14 días. Los artículos grandes pueden tardar más.</li></ol><details><summary>¿Solicitar una cotización me obliga a comprar?</summary><p>La solicitud es sin compromiso. Si aceptas el precio y el plazo, coordina el pago y la recogida con tu gestora.</p></details></section>
+<section class="ancho info-usa" aria-labelledby="porque">
+<h2 id="porque">¿Por qué los precios son una referencia?</h2>
+<p>Compramos directamente en tiendas de Estados Unidos, y allí los precios cambian casi a diario. Los precios que ves en las fotos te sirven para saber en qué rango se mueve cada producto, pero <strong>el precio exacto se confirma antes de que pagues</strong>.</p>
+<div class="razones-usa">
+<article class="tarjeta-usa"><span aria-hidden="true">🏷️</span><h3>Rebajas y ofertas</h3><p>Las tiendas hacen promociones todo el año: Black Friday, Cyber Monday, liquidaciones de temporada, ofertas relámpago y cupones. Un mismo producto puede bajar unos días y luego volver a subir. Cuando aparece una rebaja, tu cotización puede salir más favorable que el precio de la foto.</p></article>
+<article class="tarjeta-usa"><span aria-hidden="true">📦</span><h3>Inventario y modelos</h3><p>Los productos se agotan, cambian de versión o de vendedor. Si el modelo de la foto cambió de precio o fue sustituido por uno equivalente, te lo informamos en la cotización.</p></article>
+<article class="tarjeta-usa"><span aria-hidden="true">⚖️</span><h3>Peso, tamaño y envío</h3><p>El costo de traer cada artículo depende de su peso y volumen. Los equipos grandes (neveras, motos, estaciones de energía) pueden requerir más tiempo, y algunas fotos indican plazos de 20 a 30 días o 3 a 4 semanas.</p></article>
+<article class="tarjeta-usa"><span aria-hidden="true">🧾</span><h3>Condiciones del momento</h3><p>Impuestos de la tienda, disponibilidad y costos de logística también varían. Por eso fijamos el precio final en el momento en que confirmas tu pedido, no antes.</p></article>
+</div>
+<div class="cotiza-usa"><h3>¿Cómo conoces el precio exacto?</h3>
+<ol><li><strong>Por WhatsApp.</strong> Envías tu pedido y recibes tu cotización con el precio final y el tiempo de llegada. Generalmente son de 7 a 14 días. Si tu artículo es grande, te indicamos el plazo real.</li><li><strong>En la oficina.</strong> También puedes acudir de forma presencial. Allí te confirmamos el precio exacto antes de pagar.</li></ol>
+<p>Pedir una cotización es gratis y no te compromete a comprar. Si estás de acuerdo, te presentas en la oficina, haces el pago y recoges tu factura.</p></div>
+<h2>Preguntas frecuentes</h2>
+<details><summary>¿El precio de la foto es el que voy a pagar?</summary><p>Es una referencia. El precio final puede variar según las ofertas y la disponibilidad. Te lo confirmamos en tu cotización.</p></details>
+<details><summary>¿Cuánto tarda en llegar?</summary><p>Generalmente de 7 a 14 días. Los artículos grandes pueden tardar más. El plazo exacto lo recibes en la cotización.</p></details>
+<details><summary>¿Cotizar me obliga a comprar?</summary><p>La solicitud es sin compromiso. Si aceptas el precio y el plazo, coordina el pago y la recogida con tu gestora.</p></details>
+<details><summary>¿Dónde pago y recojo?</summary><p>En la oficina. Pide a tu gestora la dirección y el horario de atención antes de ir. Allí recibes tu factura.</p></details>
+<details><summary>¿Puedo pedir más fotos o detalles de un producto?</summary><p>Sí. Escríbelo en las notas del pedido para que tu gestora pueda enviarte más información.</p></details>
+</section>
 </main>
-<footer><div class="ancho fila"><span>Encargos USA · Pedidos para Cuba</span><button id="abrir-panel">Acceso privado</button></div></footer>
+<footer class="pie-usa"><div class="ancho"><div class="fila"><div><strong>Encargos USA · Pedidos para Cuba</strong><p>Dirección de la oficina y horario de atención: consúltalos con tu gestora.</p><p>Los precios mostrados son referenciales y pueden variar. El precio exacto se confirma en la cotización o en la oficina antes de pagar.</p></div><button id="abrir-panel">Acceso gestores</button></div><div class="firma-usa">Diseño web por <strong>Lester Jiménez Argota</strong> · <a href="https://wa.me/5354065166" target="_blank" rel="noopener noreferrer">WhatsApp +5354065166</a></div></div></footer>
 <dialog id="carrito" class="lateral"><div class="fila"><h2>Tu pedido</h2><button data-cerrar aria-label="Cerrar pedido">Cerrar</button></div><div id="articulos"></div><p id="subtotal"></p><form id="solicitud"><label>Nombre completo<input name="nombre" autocomplete="name" required minlength="3" maxlength="100"></label><label>Número de WhatsApp<input name="telefono" type="tel" autocomplete="tel" required maxlength="24" placeholder="+53 5XXX XXXX"></label><div class="dos"><label>Provincia<input name="provincia" required minlength="2" maxlength="80"></label><label>Municipio<input name="municipio" required minlength="2" maxlength="80"></label></div><label>Notas opcionales<textarea name="nota" maxlength="500" rows="2"></textarea></label><small>Tu contacto se usará para gestionar este pedido y enviarte la cotización.</small><button class="primario">Registrar solicitud</button></form><p id="estado-pedido" role="status"></p><a id="notificar" class="boton primario" target="_blank" rel="noopener noreferrer" hidden>Notificar a la gestora por WhatsApp</a></dialog>
 <dialog id="ficha"><div class="fila"><h2>Ficha del producto</h2><button data-cerrar>Cerrar</button></div><div id="detalle"></div></dialog>
 <dialog id="panel" class="panel"><div class="fila"><h2>Panel privado</h2><button data-cerrar>Cerrar</button></div><p id="estado-panel" role="status"></p><form id="acceso"><label>Correo de acceso<input type="email" name="email" autocomplete="username" required></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label><button class="primario">Entrar</button></form><div id="privado" hidden></div></dialog>
