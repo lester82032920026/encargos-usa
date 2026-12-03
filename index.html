@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d2733">
+<meta name="description" content="Encarga productos desde Estados Unidos con destino a Cuba. Explora el catálogo, arma tu pedido y solicita una cotización por WhatsApp.">
+<title>Encargos USA — Catálogo de Estados Unidos a Cuba</title>
+<link rel="stylesheet" href="estilos.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="salto" href="#catalogo">Ir al catálogo</a>
+<header class="cabecera"><div class="ancho fila"><a class="marca" href="./">Encargos<span>USA</span></a><button id="abrir-carrito" class="primario">Mi pedido <span id="cantidad">0</span></button></div></header>
+<main>
+<section class="portada"><div class="ancho hero"><div><p class="ruta">ESTADOS UNIDOS → CUBA</p><h1>Compra por encargo desde USA</h1><p>Neveras, motos, energía solar y más. Elige tus productos y recibe una cotización por WhatsApp.</p><a class="boton primario" href="#catalogo">Explorar catálogo ↓</a></div><img id="banner" src="img/banner.jpg" alt="Encargos USA · Facturas, garantías y atención posventa" fetchpriority="high"></div></section>
+<section class="ancho tienda" id="catalogo"><div class="cab-tienda"><div><h2>Catálogo</h2><p>Los importes son orientativos. Confirmamos el total antes del pago.</p></div><label>Buscar productos<input id="buscar" type="search" placeholder="Nombre, grupo o código"></label></div><nav id="categorias" aria-label="Grupos de productos"></nav><p id="resultados" role="status"></p><div id="productos" class="rejilla"></div><button id="mas" hidden>Ver más productos</button></section>
+<section class="ancho ayuda"><h2>Del catálogo a tu cotización</h2><ol><li>Agrega los artículos a tu pedido.</li><li>Registra tu contacto y destino en Cuba.</li><li>Recibe el total y el plazo por WhatsApp. La llegada suele tomar de 7 a 14 días. Los artículos grandes pueden tardar más.</li></ol><details><summary>¿Solicitar una cotización me obliga a comprar?</summary><p>La solicitud es sin compromiso. Si aceptas el precio y el plazo, coordina el pago y la recogida con tu gestora.</p></details></section>
+</main>
+<footer><div class="ancho fila"><span>Encargos USA · Pedidos para Cuba</span><button id="abrir-panel">Acceso privado</button></div></footer>
+<dialog id="carrito" class="lateral"><div class="fila"><h2>Tu pedido</h2><button data-cerrar aria-label="Cerrar pedido">Cerrar</button></div><div id="articulos"></div><p id="subtotal"></p><form id="solicitud"><label>Nombre completo<input name="nombre" autocomplete="name" required minlength="3" maxlength="100"></label><label>Número de WhatsApp<input name="telefono" type="tel" autocomplete="tel" required maxlength="24" placeholder="+53 5XXX XXXX"></label><div class="dos"><label>Provincia<input name="provincia" required minlength="2" maxlength="80"></label><label>Municipio<input name="municipio" required minlength="2" maxlength="80"></label></div><label>Notas opcionales<textarea name="nota" maxlength="500" rows="2"></textarea></label><small>Tu contacto se usará para gestionar este pedido y enviarte la cotización.</small><button class="primario">Registrar solicitud</button></form><p id="estado-pedido" role="status"></p><a id="notificar" class="boton primario" target="_blank" rel="noopener noreferrer" hidden>Notificar a la gestora por WhatsApp</a></dialog>
+<dialog id="ficha"><div class="fila"><h2>Ficha del producto</h2><button data-cerrar>Cerrar</button></div><div id="detalle"></div></dialog>
+<dialog id="panel" class="panel"><div class="fila"><h2>Panel privado</h2><button data-cerrar>Cerrar</button></div><p id="estado-panel" role="status"></p><form id="acceso"><label>Correo de acceso<input type="email" name="email" autocomplete="username" required></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label><button class="primario">Entrar</button></form><div id="privado" hidden></div></dialog>
+<output id="aviso" aria-live="polite"></output>
+</body>
+</html>
