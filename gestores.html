@@ -1,0 +1,81 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Encargos USA · Panel de gestores</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#102340;font:16px system-ui}header{background:#102340;color:white;padding:1rem}main,header div{max-width:1050px;margin:auto}main{padding:1rem}section,article,details{background:white;padding:1rem;margin:1rem 0;border:1px solid #dbe2ee;border-radius:14px}h1,h2{margin:.2em 0 .65em}button,input,select,textarea{font:inherit;padding:.6rem;border:1px solid #b8c3d4;border-radius:8px}button{background:#102340;color:white;cursor:pointer}button:disabled{opacity:.5}a{color:#184888}header a{color:#f1cb72}label{display:grid;gap:.3rem}form,.fila{display:flex;flex-wrap:wrap;align-items:end;gap:.7rem}input,textarea,select{max-width:100%;min-width:0}textarea{min-height:4em}p{overflow-wrap:anywhere}ul{padding-left:1.2rem}summary{cursor:pointer;font-weight:700}.estado{position:sticky;top:0;background:#fff3cf;padding:.7rem;z-index:2}.estado:empty{display:none}[hidden]{display:none!important}</style>
+<header><div><a href="./">Volver al catálogo</a><h1>Panel de zonas y comisiones</h1></div></header><main><p id="mensaje" class="estado" role="status"></p>
+<section id="sesion"><h2>Acceso de gestores</h2><form id="entrar"><label>Correo<input type="email" name="correo" required autocomplete="username"></label><label>Contraseña<input type="password" name="clave" required autocomplete="current-password"></label><button>Entrar</button></form></section>
+<div id="panel" hidden><section><div class="fila"><strong id="identidad"></strong><button id="salir">Cerrar sesión</button><button id="recargar">Actualizar</button></div><p><a id="referido">Abrir mi enlace de referido</a></p><p id="metricas"></p></section>
+<section id="admin" hidden><h2>Administrar la red</h2><details open><summary>Zonas y equipo</summary><div id="arbol"></div><form data-rpc="red_zona"><label>Código de zona<input name="p_id" placeholder="zona-sur" pattern="[a-z0-9_\-]{1,40}" required></label><label>Nombre de zona<input name="p_nombre" required maxlength="100"></label><button>Guardar zona</button></form><hr><form id="equipo" data-rpc="red_equipo"><label>Código del gestor<input name="p_codigo" required maxlength="40"></label><label>Nombre<input name="p_nombre" required maxlength="100"></label><label>WhatsApp internacional sin +<input name="p_tel" required inputmode="tel" pattern="[1-9][0-9]{7,14}"></label><label>UID de su cuenta<input name="p_uid" required></label><label>Zona<select name="p_zona" id="zonas" required></select></label><label>Responsable directo<select name="p_padre" id="responsables"></select></label><button>Guardar gestor</button></form></details>
+<details><summary>Ganancia por producto</summary><form id="margen" data-rpc="red_margen"><label>Producto<select name="p_sku" id="sku" required></select></label><label>Ganancia por unidad en USD<input name="p_ganancia" type="number" min="0" step="0.01" required></label><label>Porcentaje para comisiones<input name="p_bolsa" type="number" min="0" max="100" step="0.01" required></label><button>Guardar ganancia</button></form></details><button id="respaldo">Exportar respaldo</button></section>
+<section><h2>Registrar solicitud para un cliente</h2><form id="solicitud"><label>Nombre completo<input name="p_nombre" minlength="3" required></label><label>WhatsApp internacional sin +<input name="p_tel" pattern="[1-9][0-9]{7,14}" required></label><label>Provincia<input name="p_prov" minlength="2" required></label><label>Municipio<input name="p_muni" minlength="2" required></label><label>Nota<input name="p_nota" maxlength="500"></label><div id="lineas"></div><button id="otra" type="button">Añadir artículo</button><button>Registrar solicitud</button></form></section>
+<section><h2>Pedidos y seguimiento</h2><div id="pedidos"></div></section><section><h2>Comisiones</h2><div id="comisiones"></div></section></div></main>
+<script type="module">
+import { proyecto, clavePublica } from './config.js';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const db=createClient(proyecto,clavePublica);
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dinero=n=>new Intl.NumberFormat('es-CU',{style:'currency',currency:'USD'}).format(Number(n)/100);
+const fecha=value=>new Date(value).toLocaleString('es-CU');
+const campos=form=>Object.fromEntries(new FormData(form));
+const texto=(msg)=>{$('mensaje').textContent=msg;};
+const monto=n=>Math.round(Number(n)*100);
+async function datos(peticion){const {data,error}=await peticion;if(error)throw new Error(error.message);return data;}
+const rpc=(nombre,args)=>datos(db.rpc(nombre,args));
+let yo, productos=[], margenes=[], equipo=[], zonas=[], solicitudId;
+function llenarSelect(select,opciones){select.replaceChildren(...opciones.map(([id,nombre])=>new Option(nombre,id)));}
+function responsables(){llenarSelect($('responsables'),[['','Crear responsable de zona'],...equipo.filter(g=>g.nivel==='zona'&&g.zona===$('zonas').value).map(g=>[g.codigo,g.nombre])]);}
+function cargarMargen(){const m=margenes.find(m=>m.sku===$('sku').value);$('margen').elements.p_ganancia.value=m?m.ganancia/100:'';$('margen').elements.p_bolsa.value=m?m.bolsa:10;}
+function linea(){const fila=document.createElement('p');fila.innerHTML='<label>Producto<select required></select></label><label>Cantidad<input type="number" min="1" max="99" value="1" required></label><button type="button">Quitar</button>';llenarSelect(fila.querySelector('select'),productos.map(p=>[p.sku,`${p.sku} · ${p.nombre||p.grupo}`]));fila.querySelector('button').onclick=()=>{if($('lineas').children.length>1)fila.remove();};$('lineas').append(fila);}
+async function listar(tabla,orden){const filas=[];for(let desde=0;;desde+=500){const lote=await datos(db.from(tabla).select('*').order(orden).range(desde,desde+499));filas.push(...lote);if(lote.length<500)return filas;}}
+async function cargar(){
+ const codigo=await rpc('mi_gestor');
+ if(!codigo)throw Error('Tu cuenta todavía no tiene una ficha de gestor asignada.');
+ const principal=codigo==='principal';
+ const [g,catalogo,pedidos,historial,comisiones]=await Promise.all([datos(db.from('gestores').select('*').eq('codigo',codigo).single()),datos(db.from('productos').select('sku,nombre,grupo').order('sku')),listar('pedidos','id'),listar('seguimiento','id'),listar('liquidaciones','pedido')]);
+ yo=g;productos=catalogo;
+ $('identidad').textContent=g.nombre;$('referido').href=new URL('./?ref='+encodeURIComponent(g.codigo),location.href).href;
+ const ventas=pedidos.filter(p=>p.estado==='Completado');
+ $('metricas').textContent=`Ventas cobradas: ${ventas.length} · ${dinero(ventas.reduce((s,p)=>s+p.base+p.envio+p.gestion,0))} · Comisión pendiente visible: ${dinero(comisiones.filter(c=>!c.liquidada).reduce((s,c)=>s+c.importe,0))}`;
+ $('admin').hidden=!principal;
+ if(principal){
+  [zonas,equipo,margenes]=await Promise.all([listar('zonas','id'),listar('gestores','codigo'),listar('margenes','sku')]);
+  llenarSelect($('zonas'),zonas.map(z=>[z.id,z.nombre]));responsables();llenarSelect($('sku'),productos.map(p=>[p.sku,`${p.sku} · ${p.nombre||p.grupo}`]));cargarMargen();
+  $('arbol').innerHTML=zonas.map(z=>{const jefe=equipo.find(g=>g.zona===z.id&&g.nivel==='zona');return `<p><strong>${esc(z.nombre)}</strong> · ${jefe?esc(jefe.nombre):'Sin responsable'}</p>${jefe?`<ul>${equipo.filter(g=>g.padre===jefe.codigo).map(g=>`<li>${esc(g.nombre)} · ${esc(g.codigo)}</li>`).join('')}</ul>`:''}`;}).join('')||'<p>Aún no hay zonas.</p>';
+ }
+ if(!$('lineas').children.length)linea();
+ $('pedidos').replaceChildren();
+ pedidos.sort((a,b)=>b.creado.localeCompare(a.creado)).forEach(p=>mostrarPedido(p,historial.filter(h=>h.pedido===p.id)));
+ if(!pedidos.length)$('pedidos').textContent='Aún no tienes solicitudes.';
+ $('comisiones').replaceChildren();
+ for(const c of comisiones){const fila=document.createElement('article');fila.innerHTML=`<strong>${esc(c.gestor)} · ${dinero(c.importe)}</strong><p>${esc(c.pedido)} · ${c.liquidada?'Liquidada el '+esc(fecha(c.liquidada)):'Pendiente de liquidar'} ${esc(c.referencia)}</p>`;
+ if(principal&&!c.liquidada){const f=document.createElement('form');f.innerHTML='<label>Referencia de liquidación<input name="ref" required maxlength="200"></label><button>Liquidar</button>';f.onsubmit=e=>{e.preventDefault();ejecutar(f,()=>rpc('red_liquidar',{p_id:c.pedido,p_gestor:c.gestor,p_ref:campos(f).ref}));};fila.append(f);} $('comisiones').append(fila);}
+ if(!comisiones.length)$('comisiones').textContent='Aún no hay comisiones de la red.';
+ $('sesion').hidden=true;$('panel').hidden=false;
+}
+function mostrarPedido(p,historial){
+ const tarjeta=document.createElement('details');const fase=p.avance||p.estado;
+ tarjeta.innerHTML=`<summary>${esc(p.nombre)} · ${esc(fase)} · ${esc(fecha(p.creado))}</summary><p>${esc(p.id)} · ${esc(p.telefono)} · ${esc(p.municipio)}, ${esc(p.provincia)}</p><p>${esc(p.canal||'Pedido anterior')} · ${esc((p.ruta||[p.gestor]).join(' → '))}</p><p>${esc(p.nota)}</p><ul>${p.articulos.map(i=>`<li>${esc(i.cantidad)} × ${esc(i.nombre||i.sku)}</li>`).join('')}</ul><p>Total: ${dinero(p.base+p.envio+p.gestion)} ${p.visita?'· Visita: '+esc(fecha(p.visita)):''}</p><ul>${historial.map(h=>`<li>${esc(fecha(h.fecha))} · ${esc(h.autor)} · ${esc(h.accion)} ${esc(h.detalle)}</li>`).join('')}</ul>`;
+ $('pedidos').append(tarjeta);
+ if(p.estado==='Completado'||fase==='Cancelado')return;
+ if(p.estado==='Cotizado'){
+  const enlace=document.createElement('a');const lista=p.articulos.map(i=>`${i.cantidad} × ${i.nombre||i.sku}`).join('\n');
+  enlace.textContent='Abrir cotización en WhatsApp';enlace.href=`https://wa.me/${p.telefono}?text=${encodeURIComponent(`Hola, ${p.nombre}. Cotización ${p.id}\n${lista}\nProductos: ${dinero(p.base)}\nEnvío: ${dinero(p.envio)}\nGestión: ${dinero(p.gestion)}\nTotal: ${dinero(p.base+p.envio+p.gestion)}\nIndícanos si deseas coordinar tu visita.`)}`;enlace.target='_blank';enlace.rel='noopener';tarjeta.append(enlace);
+ }
+ if(['principal','zona'].includes(yo.nivel)){
+  const cot=document.createElement('form');cot.innerHTML=`${[['base','Productos'],['envio','Envío'],['gestion','Gestión']].map(([k,t])=>`<label>${t} en USD<input type="number" step="0.01" min="0" required name="${k}" value="${p[k]/100}"></label>`).join('')}<label>Plazo o condiciones<input name="detalle" maxlength="300"></label><button>Guardar cotización</button>`;
+  cot.onsubmit=e=>{e.preventDefault();const d=campos(cot);ejecutar(cot,()=>rpc('red_paso',{p_id:p.id,p_accion:'Cotizado',p_detalle:d.detalle,p_base:monto(d.base),p_envio:monto(d.envio),p_gestion:monto(d.gestion)}));};tarjeta.append(cot);
+ }
+ const siguiente={Cotizado:'Enviado',Enviado:'Aceptado',Aceptado:'Visita coordinada','Visita coordinada':'Pendiente de cobro','Pendiente de cobro':'Cobrado'}[fase];
+ const opciones=['Nota','Cancelado'];if(siguiente&&(siguiente!=='Cobrado'||yo.codigo==='principal'))opciones.unshift(siguiente);
+ const f=document.createElement('form');f.innerHTML='<label>Acción<select name="accion"></select></label><label>Nota o referencia<input name="detalle" maxlength="1000"></label><label>Fecha de visita<input name="visita" type="datetime-local"></label><button>Guardar seguimiento</button>';llenarSelect(f.elements.accion,opciones.map(o=>[o,o]));
+ f.onsubmit=e=>{e.preventDefault();const d=campos(f);ejecutar(f,()=>rpc('red_paso',{p_id:p.id,p_accion:d.accion,p_detalle:d.detalle,p_visita:d.visita?new Date(d.visita).toISOString():null}));};tarjeta.append(f);
+}
+async function ejecutar(form,accion,recargar=true){const botones=[...form.querySelectorAll('button')];botones.forEach(b=>b.disabled=true);texto('Guardando…');try{await accion();texto('Guardado.');if(recargar)await cargar();}catch(e){texto(e.message);}finally{botones.forEach(b=>b.disabled=false);}}
+$('entrar').onsubmit=e=>{e.preventDefault();const d=campos($('entrar'));ejecutar($('entrar'),async()=>{await datos(db.auth.signInWithPassword({email:d.correo,password:d.clave}));$('entrar').reset();});};
+$('salir').onclick=async()=>{try{await datos(db.auth.signOut());location.reload();}catch(e){texto(e.message);}};
+$('recargar').onclick=()=>cargar().catch(e=>texto(e.message));
+$('zonas').onchange=responsables;$('sku').onchange=cargarMargen;$('otra').onclick=linea;
+for(const form of document.querySelectorAll('form[data-rpc]'))form.onsubmit=e=>{e.preventDefault();const d=campos(form);if('p_padre'in d)d.p_padre=d.p_padre||null;if('p_ganancia'in d){d.p_ganancia=monto(d.p_ganancia);d.p_bolsa=Number(d.p_bolsa);}ejecutar(form,()=>rpc(form.dataset.rpc,d));};
+$('solicitud').oninput=()=>{solicitudId=undefined;};
+$('solicitud').onsubmit=e=>{e.preventDefault();const f=$('solicitud'),d=campos(f);const items=[...$('lineas').children].map(r=>({sku:r.querySelector('select').value,cantidad:Number(r.querySelector('input').value)}));if(new Set(items.map(i=>i.sku)).size!==items.length){texto('Combina la cantidad de los artículos repetidos.');return;}ejecutar(f,async()=>{solicitudId??=crypto.randomUUID();await rpc('registrar',{...d,p_id:solicitudId,p_ref:yo.codigo,p_carrito:items});solicitudId=undefined;f.reset();$('lineas').replaceChildren();linea();});};
+$('respaldo').onclick=async()=>{try{const contenido=await rpc('red_respaldo');const url=URL.createObjectURL(new Blob([JSON.stringify(contenido,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='encargos-respaldo.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){texto(e.message);}};
+try{if((await datos(db.auth.getSession())).session)await cargar();}catch(e){texto(e.message);}
+</script></html>
